@@ -107,9 +107,11 @@ h1{font-size:clamp(42px,6.4vw,76px);line-height:1.05}
  .reel b{text-wrap:balance}.reel .v{font-size:14.5px;white-space:nowrap}.reel .ig{font-size:12px;white-space:nowrap}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+video:fullscreen,video:-webkit-full-screen{object-fit:contain!important;background:#000;border-radius:0!important}
+nav .lang{font-weight:700;border:1.5px solid currentColor;border-radius:5px;padding:3px 7px!important}
 </style></head><body>
 
-<nav><div class="in"><a class="me" href="#start">maddie.kate.pl</a><a href="#omnie">O&nbsp;mnie</a><a href="#liczby">Liczby</a><a href="#realizacje">Realizacje</a><a href="#kontakt">Kontakt</a></div></nav>
+<nav><div class="in"><a class="me" href="#start">maddie.kate.pl</a><a href="#omnie">O&nbsp;mnie</a><a href="#liczby">Liczby</a><a href="#realizacje">Realizacje</a><a href="#kontakt">Kontakt</a><a class="lang" href="en/">EN</a></div></nav>
 
 <header class="hero" id="start"><div class="in">
  <div class="txt"><h1>Cześć, jestem&nbsp;Kasia</h1>
@@ -186,8 +188,16 @@ h1{font-size:clamp(42px,6.4vw,76px);line-height:1.05}
 <script>
 (function(){var vs=[].slice.call(document.querySelectorAll('video'));
 vs.forEach(function(v){v.dataset.src=v.getAttribute('src');v.removeAttribute('src')});
-function on(v){if(!v.getAttribute('src')){v.setAttribute('src',v.dataset.src)}var p=v.play();if(p&&p.catch)p.catch(function(){})}
-function off(v){if(v.getAttribute('src')){v.pause();v.removeAttribute('src');v.load()}}
+function hd(v){return v.dataset.src.replace('filmy/','filmy_hd/')}
+function isFS(v){return document.fullscreenElement===v||document.webkitFullscreenElement===v||v.webkitDisplayingFullscreen}
+function play(v){var p=v.play();if(p&&p.catch)p.catch(function(){if(!v.muted){v.muted=true;v.play().catch(function(){})}})}
+function swap(v,u){if(v.getAttribute('src')===u)return;var t=v.currentTime||0,m=v.muted;v.preload='auto';v.setAttribute('src',u);v.load();play(v);
+ v.addEventListener('loadedmetadata',function f(){v.removeEventListener('loadedmetadata',f);try{v.currentTime=t}catch(e){}v.muted=m;play(v)})}
+function fs(){vs.forEach(function(v){var s=v.getAttribute('src')||'';if(isFS(v))swap(v,hd(v));else if(s.indexOf('filmy_hd/')>=0)swap(v,v.dataset.src)})}
+document.addEventListener('fullscreenchange',fs);document.addEventListener('webkitfullscreenchange',fs);
+vs.forEach(function(v){v.addEventListener('webkitbeginfullscreen',function(){swap(v,hd(v))});v.addEventListener('webkitendfullscreen',function(){swap(v,v.dataset.src)})});
+function on(v){if(!v.getAttribute('src')){v.setAttribute('src',v.dataset.src)}play(v)}
+function off(v){if(isFS(v))return;if(v.getAttribute('src')){v.pause();v.removeAttribute('src');v.load()}}
 if(!('IntersectionObserver' in window)){vs.forEach(function(v){v.setAttribute('src',v.dataset.src)});return}
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)on(e.target);else off(e.target)})},{threshold:0.3});
 vs.forEach(function(v){io.observe(v)});})();
